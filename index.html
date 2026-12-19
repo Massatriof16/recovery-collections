@@ -193,16 +193,29 @@
   burger.addEventListener('click', () => sidebar.classList.contains('open') ? closeSidebar() : openSidebar());
   overlay.addEventListener('click', closeSidebar);
 
-  // ---------- view switching ----------
+  // ---------- view switching + link per menu (hash routing) ----------
   const navItems = document.querySelectorAll('.nav-item');
   const views = document.querySelectorAll('.view');
-  function goto(name){
+  const validViews = Array.from(views).map(v => v.id.replace('view-', ''));
+  const viewTitles = { home:'Home', recovery:'Custom Recovery', tools:'Tools Unisoc' };
+
+  function showView(name){
+    if (!validViews.includes(name)) name = 'home';
     views.forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
     navItems.forEach(n => n.classList.toggle('active', n.dataset.view === name));
+    document.title = (viewTitles[name] || 'Home') + ' — MASSATRIOF16 WEB';
     closeSidebar();
     window.scrollTo({top:0, behavior:'smooth'});
   }
-  navItems.forEach(item => item.addEventListener('click', () => goto(item.dataset.view)));
+  // klik menu -> ubah hash (link jadi #recovery, #tools, dst), tampilan ikut hashchange
+  navItems.forEach(item => item.addEventListener('click', () => {
+    const name = item.dataset.view;
+    if (location.hash === '#' + name) showView(name);
+    else location.hash = name;
+  }));
+  window.addEventListener('hashchange', () => showView(location.hash.slice(1)));
+  // buka langsung sesuai link yang dibagikan
+  showView(location.hash.slice(1));
 
   // ---------- device data (Custom Recovery) ----------
   const devices = [
@@ -244,6 +257,9 @@
     { name:'Advan Tab VX Lite 1013', android:'13', tester:null, date:'9 Aug 2026',
       twrp:'https://github.com/Massatriof16/recovery-collections/releases/download/for_1h10/TWRP_1h10_vendor_boot.img.xz',
       fox:null },
+    { name:'Realme Note 80 (Dhaka)', android:'15/16', tester:'@Massatriof16', date:'19 Des 2026', bug:false,
+      twrp:null,
+      fox:'https://github.com/Massatriof16/recovery-collections/releases/download/for_dhaka/OrangeFox-Unofficial_dhaka.img'},
   ];
 
   const deviceGrid = document.getElementById('deviceGrid');
@@ -258,7 +274,7 @@
         Android ${d.android}${d.tester ? ` • Tester: ${d.tester}` : ''}<br>
         Build Date: ${d.date}
       </div>
-      <div class="bug">BUG: Decrypt Lockscreen</div>
+      ${d.bug === false ? `<div class="nobug">Decrypt Lockscreen: work</div>` : `<div class="bug">BUG: Decrypt Lockscreen</div>`}
       <div class="btn-row">
         ${d.twrp ? `<a class="btn btn-twrp safe-link" href="javascript:void(0)" data-href="${d.twrp}"><i class="fas fa-download"></i> TWRP</a>` : `<span class="btn disabled">TWRP</span>`}
         ${d.fox ? `<a class="btn btn-orange safe-link" href="javascript:void(0)" data-href="${d.fox}"><i class="fas fa-download"></i> OrangeFox</a>` : `<span class="btn disabled">OrangeFox</span>`}

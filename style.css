@@ -183,6 +183,10 @@
     font-size:11.5px; background:#fff2f0; color:#c14a41; border-left:3px solid var(--red);
     padding:7px 10px; border-radius:8px; margin-bottom:12px;
   }
+  .nobug{
+    font-size:11.5px; background:#f0faf3; color:#2f8f4e; border-left:3px solid #2f8f4e;
+    padding:7px 10px; border-radius:8px; margin-bottom:12px;
+  }
   .btn-row{ display:flex; gap:8px; flex-wrap:wrap; }
   .btn{
     display:inline-flex; align-items:center; gap:6px;
